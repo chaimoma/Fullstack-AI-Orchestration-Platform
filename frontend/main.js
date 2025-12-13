@@ -1,4 +1,4 @@
-const backendURL = 'http://localhost:8000'; // Docker: could be 'http://backend:8000' if using Docker network
+const backendURL = 'http://localhost:8000';
 
 // -------- REGISTER --------
 const registerForm = document.getElementById('registerForm');

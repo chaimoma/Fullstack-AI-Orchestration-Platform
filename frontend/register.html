@@ -1,20 +1,31 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Register - Hybrid Analyzer</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <title>Create Account</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="container center-frame">
-    <h2>Create Account</h2>
+  <div class="auth-card">
+    <h1>Hybrid Analyzer</h1>
+    <p class="subtitle">Create your account</p>
+
     <form id="registerForm">
-        <input type="text" id="username" placeholder="Username" required>
-        <input type="password" id="password" placeholder="Password" required>
-        <button type="submit" class="btn main-btn">Register</button>
+      <label>Username</label>
+      <input type="text" id="username" required>
+
+      <label>Password</label>
+      <input type="password" id="password" required>
+
+      <button type="submit" class="primary-btn">Create Account</button>
     </form>
-    <p>Already have an account? <a href="login.html">Login here</a></p>
-</div>
-<script src="main.js"></script>
+
+    <p class="switch">
+      Already registered?
+      <a href="login.html">Login</a>
+    </p>
+  </div>
+
+  <script src="main.js"></script>
 </body>
 </html>

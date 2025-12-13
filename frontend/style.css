@@ -1,79 +1,254 @@
-body {
-    font-family: 'Helvetica Neue', Arial, sans-serif;
-    background-color: #f4f4f4;
-    color: #333;
-    margin: 0;
-    padding: 0;
+/*
+|--------------------------------------------------------------------------
+| GLOBAL VARIABLES & BASE STYLES
+|--------------------------------------------------------------------------
+*/
+:root {
+    --bg-primary: #1A1A2E;        
+    --bg-secondary: #2C2C40;       
+    --accent-color-main: #FFB3C6; 
+    --accent-color-hover: #F29BB2; 
+    --text-color-primary: #EAEAEA;
+    --text-color-secondary: #B0B0C4;
+    --focus-color: #A491D3;       
+    --shadow-color: rgba(0, 0, 0, 0.7); 
 }
 
+body {
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    background-color: var(--bg-primary);
+    color: var(--text-color-primary);
+    margin: 0;
+    padding: 0;
+    display: grid; 
+    place-items: center; 
+    min-height: 100vh; 
+    transition: background-color 0.4s;
+}
+
+/*
+|--------------------------------------------------------------------------
+| THE SHARP FRAME / CADRE (.container) 
+|--------------------------------------------------------------------------
+*/
 .container {
     width: 100%;
-    max-width: 500px;
-    margin: 60px auto;
+    max-width: 480px; 
     padding: 40px;
-    background-color: #ffffff;
-    border-radius: 12px;
-    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    background-color: var(--bg-secondary); /* This is the visible card color */
+    
+    /* SHARP FRAME: Remove border-radius for sharp corners */
+    border-radius: 0; 
+    
+    /* Strong shadow for lift */
+    box-shadow: 0 10px 40px var(--shadow-color); 
+    text-align: center;
+    
+    /* The visible, sharp border line */
+    border: 1px solid var(--focus-color); 
+    
+    animation: fadeIn 0.8s ease-out; 
+    z-index: 10;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 h1, h2 {
-    color: #222;
+    color: var(--accent-color-main); 
     margin-bottom: 25px;
-    text-align: center;
+    font-weight: 700;
+    letter-spacing: 1.5px;
 }
 
+/*
+|--------------------------------------------------------------------------
+| INPUT AND FORM STYLING
+|--------------------------------------------------------------------------
+*/
 input, textarea {
-    width: 100%;
-    padding: 14px;
-    margin: 10px 0;
-    border-radius: 8px;
-    border: 1px solid #ccc;
+    width: calc(100% - 30px);
+    padding: 15px;
+    margin: 12px 0;
+    border-radius: 4px; 
+    border: 1px solid #3c3c54; 
+    background-color: #232336; 
+    color: var(--text-color-primary);
     outline: none;
-    transition: 0.3s;
+    transition: all 0.3s ease;
     font-size: 16px;
+}
+
+input::placeholder, textarea::placeholder {
+    color: var(--text-color-secondary);
 }
 
 input:focus, textarea:focus {
-    border-color: #007BFF;
-    box-shadow: 0 0 5px #007BFF;
+    border-color: var(--focus-color);
+    box-shadow: 0 0 10px rgba(164, 145, 211, 0.5); 
+    background-color: #27273A;
 }
 
 textarea {
-    min-height: 120px;
-    resize: vertical;
+    min-height: 150px;
 }
 
+/*
+|--------------------------------------------------------------------------
+| BUTTON STYLING
+|--------------------------------------------------------------------------
+*/
 .btn {
-    padding: 14px 25px;
+    padding: 14px 30px;
     border: none;
-    border-radius: 8px;
+    border-radius: 4px; 
     cursor: pointer;
     font-weight: bold;
-    font-size: 16px;
+    font-size: 17px;
     display: inline-block;
-    transition: 0.3s;
+    transition: all 0.3s ease;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 15px; 
 }
 
 .main-btn {
-    background-color: #007BFF;
-    color: white;
+    background-color: var(--accent-color-main); 
+    color: var(--bg-primary); 
+    box-shadow: 0 5px 15px rgba(255, 179, 198, 0.4); 
 }
 
 .main-btn:hover {
-    background-color: #0056b3;
+    background-color: var(--accent-color-hover);
+    transform: scale(1.02); 
+    box-shadow: 0 7px 20px rgba(255, 179, 198, 0.6);
 }
 
-.result-frame {
-    text-align: left;
-    margin-top: 20px;
-    padding: 18px;
-    border: 1px solid #007BFF;
-    border-radius: 8px;
-    background-color: #e9f0ff;
-    word-wrap: break-word;
+/*
+|--------------------------------------------------------------------------
+| TEXT, LINKS, AND HELPERS
+|--------------------------------------------------------------------------
+*/
+p {
+    color: var(--text-color-secondary);
+    font-size: 16px;
+    line-height: 1.5;
+    margin-top: 25px;
+}
+
+a {
+    color: var(--accent-color-main);
+    text-decoration: none;
+    transition: color 0.3s;
+    font-weight: 500;
+}
+
+a:hover {
+    color: var(--accent-color-hover);
+    text-decoration: underline;
+}
+
+.link-prompt {
+    font-size: 14px;
+    color: var(--text-color-secondary);
+}
+
+.subtitle {
+    color: var(--text-color-secondary);
+    font-style: italic;
+    margin-top: -10px;
+    margin-bottom: 30px;
+}
+
+.btn-group {
+    margin-top: 30px;
 }
 
 .btn-group a {
-    margin: 10px;
-    text-decoration: none;
+    margin: 0 12px;
+}
+
+/*
+|--------------------------------------------------------------------------
+| ANALYSIS PAGE SPECIFIC LAYOUT (analyse.html)
+|--------------------------------------------------------------------------
+*/
+/* 1. Make the container fill more screen space for the app view */
+.container.main-app-frame {
+    max-width: 700px; 
+    padding: 30px 45px;
+    height: 90vh; 
+    display: flex; 
+    flex-direction: column;
+    justify-content: space-between; 
+}
+
+/* 2. Header and Logout Button */
+.app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #3c3c54; 
+    margin-bottom: 20px;
+}
+
+.app-header h2 {
+    margin: 0;
+    color: var(--text-color-primary); 
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+/* Secondary Button for Logout  */
+.secondary-btn {
+    background-color: transparent;
+    border: 1px solid var(--focus-color); 
+    color: var(--focus-color);
+    padding: 8px 15px;
+    font-size: 14px;
+    font-weight: 500;
+    margin-top: 0; /* Override default button margin */
+}
+
+.secondary-btn:hover {
+    background-color: rgba(164, 145, 211, 0.1);
+    transform: none;
+    box-shadow: none;
+}
+
+/* 3. Analysis and Result Sections */
+.analysis-section {
+    flex-grow: 1; 
+}
+
+#analyzeForm {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+#analyzeForm textarea {
+    height: 100%;
+    min-height: 150px;
+    max-height: 300px;
+    flex-grow: 1;
+}
+
+.result-frame {
+    margin-top: 25px;
+    border: 1px solid var(--accent-color-main); /* Pink border for results */
+    background-color: #232336; /* Darker background for distinction */
+    padding: 20px;
+    border-radius: 4px;
+}
+
+.initial-message {
+    color: var(--text-color-secondary);
+    font-style: italic;
+    text-align: center;
+    padding: 10px;
+    margin: 0;
 }
