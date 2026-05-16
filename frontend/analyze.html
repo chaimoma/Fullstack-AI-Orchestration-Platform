@@ -1,29 +1,543 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Analyze - Hybrid Analyzer</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analyze — Hybrid Analyzer</title>
+<link rel="stylesheet" href="style.css">
+<style>
+/* ── DASHBOARD LAYOUT ── */
+.dash{
+  display:grid;
+  grid-template-columns:280px 1fr;
+  grid-template-rows:1fr;
+  height:calc(100vh - 58px);
+}
+
+/* SIDEBAR */
+.sidebar{
+  background:var(--surface);
+  border-right:1px solid var(--brd);
+  display:flex;flex-direction:column;
+  padding:0;
+  overflow-y:auto;
+}
+.sidebar-section{padding:20px}
+.sidebar-section + .sidebar-section{border-top:1px solid var(--brd)}
+
+.sidebar-label{
+  font-family:var(--fm);font-size:10px;color:var(--txt3);
+  text-transform:uppercase;letter-spacing:.14em;
+  margin-bottom:14px;
+}
+
+.user-block{
+  display:flex;align-items:center;gap:10px;
+  padding:12px 14px;
+  background:var(--surf2);border:1px solid var(--brd);
+  border-radius:var(--rm);
+}
+.user-avatar{
+  width:34px;height:34px;border-radius:50%;
+  background:var(--grn-d);border:1px solid rgba(31,217,142,.25);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--fm);font-size:13px;font-weight:500;color:var(--grn);
+  flex-shrink:0;
+}
+.user-name{font-size:13.5px;font-weight:500;color:var(--txt);margin-bottom:1px}
+.user-status{font-size:11px;color:var(--txt2);font-family:var(--fm)}
+
+.model-list{display:flex;flex-direction:column;gap:8px}
+.model-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;
+  background:var(--surf2);border:1px solid var(--brd);
+  border-radius:var(--rm);
+}
+.model-dot{
+  width:7px;height:7px;border-radius:50%;flex-shrink:0;
+  background:var(--grn);box-shadow:0 0 5px var(--grn-g);
+  animation:blink 2.5s ease-in-out infinite;
+}
+.model-dot.blue{background:var(--blu);box-shadow:0 0 5px rgba(75,158,255,.3);animation-delay:.8s}
+.model-name{font-size:12.5px;color:var(--txt);font-weight:500}
+.model-role{font-size:11px;color:var(--txt2);font-family:var(--fm)}
+
+.sidebar-footer{padding:16px 20px;margin-top:auto;border-top:1px solid var(--brd)}
+
+/* MAIN AREA */
+.main-area{
+  display:flex;flex-direction:column;
+  overflow:hidden;
+}
+
+/* Toolbar */
+.toolbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 24px;
+  border-bottom:1px solid var(--brd);
+  flex-shrink:0;
+}
+.toolbar-title{
+  font-family:var(--fm);font-size:13px;font-weight:500;
+  color:var(--txt2);letter-spacing:.02em;
+}
+.toolbar-right{display:flex;align-items:center;gap:8px}
+
+/* Content grid */
+.content{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:0;
+  flex:1;
+  overflow:hidden;
+}
+
+/* Input pane */
+.input-pane{
+  display:flex;flex-direction:column;
+  padding:24px;
+  border-right:1px solid var(--brd);
+  overflow-y:auto;
+}
+.pane-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:16px;
+}
+.pane-title{
+  font-family:var(--fm);font-size:11px;color:var(--txt2);
+  text-transform:uppercase;letter-spacing:.12em;
+}
+
+#text{
+  flex:1;
+  background:var(--surf2);
+  border:1px solid var(--brd2);
+  border-radius:var(--rl);
+  padding:18px;
+  color:var(--txt);
+  font-size:14px;
+  line-height:1.7;
+  resize:none;
+  min-height:220px;
+  width:100%;
+  transition:border-color var(--t),box-shadow var(--t);
+  font-family:var(--fb);
+}
+#text:focus{border-color:var(--grn);box-shadow:0 0 0 3px var(--grn-d)}
+#text::placeholder{color:var(--txt3)}
+
+.char-count{
+  margin-top:8px;font-family:var(--fm);font-size:11px;
+  color:var(--txt3);text-align:right;
+}
+
+.analyze-btn-wrap{margin-top:16px}
+
+/* Loading state */
+.loading-state{
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  flex:1;gap:16px;padding:40px;
+}
+.loading-state.show{display:flex}
+.loading-label{font-size:13px;color:var(--txt2);font-family:var(--fm)}
+.loading-steps{display:flex;flex-direction:column;gap:8px;width:100%;max-width:240px}
+.loading-step{
+  display:flex;align-items:center;gap:10px;
+  font-size:12.5px;color:var(--txt3);
+  transition:color .3s;
+}
+.loading-step.active{color:var(--grn)}
+.step-icon{width:16px;height:16px;border-radius:50%;flex-shrink:0;background:var(--surf3)}
+.step-icon.done{background:var(--grn-d);border:1px solid rgba(31,217,142,.3)}
+.step-icon.running{
+  background:transparent;
+  border:2px solid rgba(31,217,142,.2);border-top-color:var(--grn);
+  animation:spin .7s linear infinite;
+}
+
+/* Result pane */
+.result-pane{
+  display:flex;flex-direction:column;
+  padding:24px;
+  overflow-y:auto;
+  background:var(--bg2);
+}
+
+.empty-state{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:12px;text-align:center;padding:40px;
+}
+.empty-icon{font-size:40px;opacity:.4}
+.empty-title{font-size:14px;font-weight:500;color:var(--txt2)}
+.empty-sub{font-size:12.5px;color:var(--txt3);max-width:220px;line-height:1.6}
+
+/* Result cards */
+.result-grid{display:flex;flex-direction:column;gap:12px}
+
+.res-card{
+  background:var(--surface);border:1px solid var(--brd);
+  border-radius:var(--rl);padding:18px 20px;
+  animation:fadeUp .4s ease both;
+}
+.res-card-label{
+  font-family:var(--fm);font-size:10px;color:var(--txt2);
+  text-transform:uppercase;letter-spacing:.14em;margin-bottom:8px;
+  display:flex;align-items:center;gap:6px;
+}
+.res-card-label-icon{font-size:13px}
+.res-card-value{font-size:14.5px;color:var(--txt);line-height:1.65}
+.res-card-value.accent{font-size:22px;font-weight:700;color:var(--grn);font-family:var(--fh)}
+.res-card-value.score{
+  font-size:28px;font-weight:700;color:var(--txt);font-family:var(--fh);
+}
+.score-bar{
+  height:4px;border-radius:2px;background:var(--surf3);margin-top:10px;overflow:hidden;
+}
+.score-bar-fill{
+  height:100%;border-radius:2px;background:var(--grn);
+  transition:width .8s ease;
+}
+
+.tone-positive{color:var(--grn)!important}
+.tone-neutral {color:var(--amb)!important}
+.tone-negative{color:var(--red)!important}
+
+/* Error in result area */
+#analyzeError{margin-bottom:0}
+
+/* ── MOBILE ── */
+@media(max-width:900px){
+  .dash{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .sidebar{
+    flex-direction:row;flex-wrap:wrap;
+    border-right:none;border-bottom:1px solid var(--brd);
+    padding:12px 16px;gap:12px;
+  }
+  .sidebar-section{padding:0;border:none}
+  .sidebar-section + .sidebar-section{border:none}
+  .sidebar-footer{border:none;padding:0;margin-top:0}
+  .sidebar-label{margin-bottom:8px}
+  .content{grid-template-columns:1fr}
+  .input-pane{border-right:none;border-bottom:1px solid var(--brd)}
+}
+</style>
 </head>
 <body>
-    <div class="container main-app-frame"> 
-        <header class="app-header">
-            <h2>Hybrid Analyzer</h2>
-            <button id="logoutBtn" class="btn secondary-btn">Logout</button>
-        </header>
 
-        <div class="analysis-section">
-            <h3>Analyze Text</h3>
-            <form id="analyzeForm">
-                <textarea id="text" placeholder="Enter your text here..." required></textarea>
-                <button type="submit" class="btn main-btn">Analyze</button>
-            </form>
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-brand">
+    <div class="nav-dot"></div>
+    Hybrid-Analyzer
+  </div>
+  <div class="nav-actions">
+    <span class="badge badge-green hide-mob">● Live</span>
+    <button id="logoutBtn" class="btn btn-ghost btn-sm">Sign Out</button>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="dash">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Account</div>
+        <div class="user-block">
+          <div class="user-avatar" id="userAvatar">U</div>
+          <div>
+            <div class="user-name" id="userDisplayName">User</div>
+            <div class="user-status">Authenticated ✓</div>
+          </div>
         </div>
-        
-        <div id="result" class="result-frame">
-            <p class="initial-message">Your analysis results will appear here after submission.</p>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">AI Models</div>
+        <div class="model-list">
+          <div class="model-item">
+            <div class="model-dot"></div>
+            <div>
+              <div class="model-name">Hugging Face</div>
+              <div class="model-role">BART-large-MNLI</div>
+            </div>
+          </div>
+          <div class="model-item">
+            <div class="model-dot blue"></div>
+            <div>
+              <div class="model-name">Google Gemini</div>
+              <div class="model-role">Summarization</div>
+            </div>
+          </div>
         </div>
-    </div> 
-    <script src="main.js"></script>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Pipeline</div>
+        <div style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--txt2);font-family:var(--fm)">
+          <div>01 · Classify</div>
+          <div>02 · Summarize</div>
+          <div>03 · Sentiment</div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="logoutBtn2" class="btn btn-danger btn-sm btn-full">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main-area">
+      <div class="toolbar">
+        <span class="toolbar-title">Text Analysis</span>
+        <div class="toolbar-right">
+          <span id="charCountToolbar" style="font-family:var(--fm);font-size:11px;color:var(--txt3)">0 chars</span>
+          <button id="clearBtn" class="btn btn-ghost btn-sm">Clear</button>
+        </div>
+      </div>
+
+      <div class="content">
+        <!-- INPUT PANE -->
+        <div class="input-pane">
+          <div class="pane-header">
+            <span class="pane-title">Input</span>
+          </div>
+
+          <form id="analyzeForm" style="display:flex;flex-direction:column;flex:1;gap:0">
+            <textarea
+              id="text"
+              placeholder="Paste any text here — news article, report, email, social post…"
+              required
+            ></textarea>
+            <div class="char-count"><span id="charCount">0</span> characters</div>
+            <div class="analyze-btn-wrap">
+              <button type="submit" id="analyzeBtn" class="btn btn-primary btn-full btn-lg">
+                Run Analysis →
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- RESULT PANE -->
+        <div class="result-pane" id="resultPane">
+          <!-- Empty state -->
+          <div class="empty-state" id="emptyState">
+            <div class="empty-icon">🔬</div>
+            <div class="empty-title">No analysis yet</div>
+            <div class="empty-sub">Enter text on the left and click "Run Analysis" to see results here.</div>
+          </div>
+
+          <!-- Loading state -->
+          <div class="loading-state" id="loadingState">
+            <div class="spinner" style="width:24px;height:24px;border-width:3px"></div>
+            <div class="loading-label">Running pipeline…</div>
+            <div class="loading-steps">
+              <div class="loading-step" id="step1">
+                <div class="step-icon" id="step1-icon"></div>
+                Classifying with Hugging Face
+              </div>
+              <div class="loading-step" id="step2">
+                <div class="step-icon" id="step2-icon"></div>
+                Summarizing with Gemini
+              </div>
+              <div class="loading-step" id="step3">
+                <div class="step-icon" id="step3-icon"></div>
+                Detecting sentiment
+              </div>
+            </div>
+          </div>
+
+          <!-- Error -->
+          <div id="analyzeError" class="alert alert-error" style="margin:0 0 12px"></div>
+
+          <!-- Results -->
+          <div class="result-grid" id="resultGrid" style="display:none"></div>
+        </div>
+      </div>
+    </main>
+
+  </div>
+</div>
+
+<script>
+/* ── AUTH GUARD ── */
+if (!localStorage.getItem('token')) {
+  window.location.href = 'login.html';
+}
+
+/* ── USER DISPLAY ── */
+(function() {
+  // Try to decode username from token (JWT payload is base64)
+  try {
+    const token = localStorage.getItem('token');
+    if (token) {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      const name = payload.sub || payload.username || 'User';
+      document.getElementById('userDisplayName').textContent = name;
+      document.getElementById('userAvatar').textContent = name[0].toUpperCase();
+    }
+  } catch(e) {}
+})();
+
+/* ── CHAR COUNT ── */
+const textArea = document.getElementById('text');
+const charCount = document.getElementById('charCount');
+const charCountToolbar = document.getElementById('charCountToolbar');
+textArea.addEventListener('input', () => {
+  const len = textArea.value.length;
+  charCount.textContent = len;
+  charCountToolbar.textContent = len + ' chars';
+});
+
+/* ── CLEAR ── */
+document.getElementById('clearBtn').addEventListener('click', () => {
+  textArea.value = '';
+  charCount.textContent = '0';
+  charCountToolbar.textContent = '0 chars';
+  showEmpty();
+});
+
+/* ── SECOND LOGOUT BTN ── */
+document.getElementById('logoutBtn2').addEventListener('click', () => {
+  document.getElementById('logoutBtn').click();
+});
+
+/* ── UI STATE HELPERS ── */
+function showEmpty() {
+  document.getElementById('emptyState').style.display = 'flex';
+  document.getElementById('loadingState').classList.remove('show');
+  document.getElementById('resultGrid').style.display = 'none';
+  document.getElementById('analyzeError').classList.remove('show');
+}
+
+function showLoading() {
+  document.getElementById('emptyState').style.display = 'none';
+  document.getElementById('loadingState').classList.add('show');
+  document.getElementById('resultGrid').style.display = 'none';
+  document.getElementById('analyzeError').classList.remove('show');
+  // animate steps
+  setTimeout(() => document.getElementById('step1-icon').className = 'step-icon running', 200);
+  setTimeout(() => {
+    document.getElementById('step1-icon').className = 'step-icon done';
+    document.getElementById('step1').classList.add('active');
+    document.getElementById('step2-icon').className = 'step-icon running';
+  }, 1200);
+  setTimeout(() => {
+    document.getElementById('step2-icon').className = 'step-icon done';
+    document.getElementById('step2').classList.add('active');
+    document.getElementById('step3-icon').className = 'step-icon running';
+  }, 2400);
+}
+
+function showError(msg) {
+  document.getElementById('emptyState').style.display = 'none';
+  document.getElementById('loadingState').classList.remove('show');
+  document.getElementById('resultGrid').style.display = 'none';
+  const el = document.getElementById('analyzeError');
+  el.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> ${msg}`;
+  el.classList.add('show');
+}
+
+function showResults(data) {
+  document.getElementById('emptyState').style.display = 'none';
+  document.getElementById('loadingState').classList.remove('show');
+  document.getElementById('analyzeError').classList.remove('show');
+
+  const scoreVal = parseFloat(data.score);
+  const scorePercent = isNaN(scoreVal) ? 0 : Math.round(scoreVal * 100);
+  const toneClass = (data.tone||'').toLowerCase().includes('positive') ? 'tone-positive'
+                  : (data.tone||'').toLowerCase().includes('negative') ? 'tone-negative'
+                  : 'tone-neutral';
+
+  const grid = document.getElementById('resultGrid');
+  grid.style.display = 'flex';
+  grid.innerHTML = `
+    <div class="res-card" style="animation-delay:.05s">
+      <div class="res-card-label"><span class="res-card-label-icon">🎯</span> Category</div>
+      <div class="res-card-value accent">${data.category || '—'}</div>
+    </div>
+    <div class="res-card" style="animation-delay:.1s">
+      <div class="res-card-label"><span class="res-card-label-icon">📊</span> Confidence Score</div>
+      <div class="res-card-value score">${scorePercent}<span style="font-size:16px;color:var(--txt2);font-family:var(--fb)">%</span></div>
+      <div class="score-bar"><div class="score-bar-fill" style="width:${scorePercent}%"></div></div>
+    </div>
+    <div class="res-card" style="animation-delay:.15s">
+      <div class="res-card-label"><span class="res-card-label-icon">💬</span> Tone</div>
+      <div class="res-card-value ${toneClass}" style="font-weight:600;font-size:17px">${data.tone || '—'}</div>
+    </div>
+    <div class="res-card" style="animation-delay:.2s">
+      <div class="res-card-label"><span class="res-card-label-icon">📝</span> Summary</div>
+      <div class="res-card-value">${data.summary || '—'}</div>
+    </div>
+  `;
+}
+
+/* ── OVERRIDE ALERT for analyze errors ── */
+const origAlert = window.alert;
+window.alert = (msg) => {
+  if (msg && (msg.toLowerCase().includes('login') || msg.toLowerCase().includes('backend'))) {
+    showError(msg);
+  } else if (msg) {
+    showError(msg);
+  } else origAlert(msg);
+};
+
+/* ── HOOK INTO FORM SUBMIT to show UI states ── */
+const origSubmitHandler = null;
+document.getElementById('analyzeForm').addEventListener('submit', function() {
+  showLoading();
+  const btn = document.getElementById('analyzeBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> Analyzing…';
+  // Re-enable after response (main.js handles actual response)
+  const originalInnerHTML = (data) => {
+    btn.disabled = false;
+    btn.innerHTML = 'Run Analysis →';
+  };
+  // Watch for DOM changes in result area
+  const observer = new MutationObserver(() => {
+    btn.disabled = false;
+    btn.innerHTML = 'Run Analysis →';
+    observer.disconnect();
+  });
+  observer.observe(document.getElementById('resultPane'), { childList: true, subtree: true, attributes: true });
+  // Safety timeout
+  setTimeout(() => { btn.disabled = false; btn.innerHTML = 'Run Analysis →'; }, 30000);
+}, false);
+
+/* ── PATCH main.js result rendering ── */
+// We intercept after main.js sets innerHTML on #result (which doesn't exist)
+// Instead we proxy the getElementById to capture the result data
+const origGetElementById = document.getElementById.bind(document);
+document.getElementById = function(id) {
+  if (id === 'result') {
+    // Return a proxy element that captures the innerHTML set by main.js
+    return {
+      innerHTML: '',
+      set innerHTML(val) {
+        // Parse the result from main.js HTML string
+        const div = document.createElement('div');
+        div.innerHTML = val;
+        const ps = div.querySelectorAll('p');
+        if (ps.length >= 4) {
+          const extract = (p) => p.textContent.replace(/^[^:]+:\s*/, '').trim();
+          showResults({
+            category: extract(ps[0]),
+            score:    extract(ps[1]),
+            summary:  extract(ps[2]),
+            tone:     extract(ps[3]),
+          });
+        } else if (val.includes('class="initial-message"')) {
+          showEmpty();
+        }
+      }
+    };
+  }
+  return origGetElementById(id);
+};
+</script>
+<script src="main.js"></script>
 </body>
 </html>
